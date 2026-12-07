@@ -27,7 +27,7 @@
 // beside the page, dashboard/ and screenshots/ are copied to /output, and
 // /output/dossier.json is built from /output with buildDossier.
 
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -409,6 +409,16 @@ async function main(): Promise<void> {
   cpSync(join(root, "screenshots"), join(out, "screenshots"), { recursive: true });
   const boardJson = JSON.stringify({ ...stats, rows: board }) + "\n";
   writeFileSync(join(out, "board.json"), boardJson);
+  // The grader mounts the repo read-only, so the dashboard copy lands
+  // read-only (mode 0444 files in 0555 directories): the fresh board cannot
+  // overwrite the copied dashboard/board.json until the copy is made
+  // writable, and the copied directories must be mode 0755 so every entry
+  // stays readable by any user. The copies belong to this process's user,
+  // so chmod is allowed. (Locally the files are already writable and this
+  // is a no-op for the bytes written.)
+  chmodSync(join(out, "dashboard"), 0o755);
+  chmodSync(join(out, "screenshots"), 0o755);
+  chmodSync(join(out, "dashboard", "board.json"), 0o644);
   writeFileSync(join(out, "dashboard", "board.json"), boardJson);
   console.log(`board: ${board.length} rows (${stats.watchlist} watchlist + ${stats.early_set} early) -> ${join(out, "board.json")}`);
   console.log(`top by implied value: ${board.slice(0, 5).map((r) => r.slug).join(", ")}`);
