@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by launch readiness</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Token Launch Radar</h1>
+  <p class="sub">Pre-token protocols ranked by launch readiness — which token launch is most likely next, and what it would be worth.</p>
+  <p class="meta" id="meta">Loading board…</p>
+</header>
+
+<section class="controls">
+  <input id="search" type="search" placeholder="Search name or slug…" autocomplete="off">
+  <select id="category" aria-label="Category"><option value="">All categories</option></select>
+  <label class="check"><input id="watchlist" type="checkbox"> Watchlist only</label>
+  <select id="sort" aria-label="Sort by">
+    <option value="readiness">Sort: readiness</option>
+    <option value="tvl">Sort: TVL</option>
+    <option value="implied">Sort: implied value</option>
+    <option value="change7d">Sort: 7d change</option>
+  </select>
+</section>
+
+<main>
+  <table id="board">
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th>Protocol</th>
+        <th>Category</th>
+        <th class="num">TVL</th>
+        <th class="num">7d</th>
+        <th>Readiness</th>
+        <th class="num">Implied FDV</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="count" id="count"></p>
+</main>
+
+<section id="detail" class="detail" hidden>
+  <h2 id="detail-name"></h2>
+  <p id="detail-facts" class="facts"></p>
+  <div id="detail-factors"></div>
+  <h3>How to farm it</h3>
+  <ol id="detail-steps"></ol>
+  <p class="formula">Implied FDV = TVL × 0.2460 × (0.2 + 3.8 × R²), where R is readiness and 0.2460 is the median mcap/TVL of 119 live-token comparables.</p>
+</section>
+
+<section class="method">
+  <h2>How the radar works</h2>
+  <p>Readiness R = 0.40 × velocity + 0.25 × maturity + 0.20 × scale + 0.15 × category heat.</p>
+  <ul>
+    <li><strong>Velocity</strong> — the protocol's 7-day TVL change, clamped to [−60%, +120%] and mapped to [0, 1]. Missing values fall back to the pre-token median, −7.95%.</li>
+    <li><strong>Maturity</strong> — age in days over a 3-year cap. Protocols with no listing date count as 365 days old.</li>
+    <li><strong>Scale</strong> — log₁₀(TVL) normalised between the $10M early-set floor and $10.41B, the largest early-set TVL.</li>
+    <li><strong>Category heat</strong> — the category's pre-token median 7d change (RWA −0.0, Basis Trading −0.1, Yield −1.6, Derivatives −2.6; other categories use the global median −7.95).</li>
+  </ul>
+  <p>The board is the watchlist (the 40 protocols the sealed snapshot names) plus the early set: every other pre-token protocol with TVL ≥ $10M, excluding CEX, bridges, liquid staking / restaking, exchange-prefixed, version-suffixed and wrapped-staked names. Data: DefiLlama, snapshot <span id="asof"></span>. The board is built by <code>node main.ts</code> from a pinned snapshot, so rebuilding it twice gives byte-identical output.</p>
+</section>
+
+<footer>
+  <p>Data: DefiLlama · Built by an AI agent for make.fun's “Build the best token launch radar” bounty.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
